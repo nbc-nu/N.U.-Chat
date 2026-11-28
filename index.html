@@ -36,12 +36,9 @@
   .msg .hora { font-size: 10px; color: #64748b; text-align: right; margin-top: 4px; }
   .msg .btn-acao { display: block; width: 100%; margin-top: 8px; padding: 8px 4px 4px 4px; background: transparent; color: #0284c7; border: none; border-top: 1px solid rgba(2, 132, 199, 0.25); font-weight: bold; cursor: pointer; text-align: center; text-decoration: none; font-size: 13px; }
   .msg .btn-acao:hover { color: #0369a1; text-decoration: underline; }
-  .input-area { background: #f8fafc; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #cbd5e1; }
-  .linha-principal { display: flex; gap: 8px; }
-  .linha-principal input { flex: 1; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; outline: none; background: #fff; }
-  .linha-principal button { padding: 11px 20px; background: #1976d2; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
-  .linha-botao { display: flex; gap: 6px; font-size: 12px; align-items: center; flex-wrap: wrap; color: #475569; }
-  .linha-botao input, .linha-botao select { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; background: #fff; outline: none; }
+  .input-area { background: #f8fafc; padding: 12px 16px; display: flex; gap: 8px; border-top: 1px solid #cbd5e1; }
+  .input-area input { flex: 1; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; outline: none; background: #fff; }
+  .input-area button { padding: 11px 22px; background: #1976d2; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
   @media (max-width: 600px) {
     #app { flex-direction: column; }
     .sidebar { width: 100%; height: 36%; border-right: none; border-bottom: 1px solid #cbd5e1; }
@@ -54,6 +51,7 @@
     <h2>💬 N.U. Chat</h2>
     <input type="text" id="input-usuario" placeholder="Seu nome ou número..." onkeypress="if(event.key==='Enter') entrar()" />
     <button onclick="entrar()">Entrar no N.U. Chat</button>
+    <p id="aviso-servidor" style="font-size:12px; color:#64748b; margin-top:10px;">Acordando servidor...</p>
   </div>
   <div id="app">
     <div class="sidebar">
@@ -79,24 +77,25 @@
       </div>
       <div class="mensagens" id="mensagens"></div>
       <div class="input-area">
-        <div class="linha-principal">
-          <input type="text" id="texto-msg" placeholder="Digite uma mensagem..." onkeypress="if(event.key==='Enter') enviar()" />
-          <button onclick="enviar()">Enviar</button>
-        </div>
-        <div class="linha-botao">
-          <span>+ Botão:</span>
-          <input type="text" id="btn-texto" placeholder="Texto do botão" style="width:115px;" />
-          <select id="btn-tipo"><option value="mandar mensagem">Mandar mensagem</option><option value="abrir link">Abrir link</option></select>
-          <input type="text" id="btn-valor" placeholder="Mensagem ou URL" style="flex:1;" />
-        </div>
+        <input type="text" id="texto-msg" placeholder="Digite uma mensagem..." onkeypress="if(event.key==='Enter') enviar()" />
+        <button onclick="enviar()">Enviar</button>
       </div>
     </div>
   </div>
 <script>
+  const HTTP_URL = 'https://onrender.com';
   const WS_URL = 'wss://://onrender.com';
   let ws = null, meuUsuario = '', saiuManualmente = false;
   let chatAtual = { nome: 'Geral', modo: 'grupo' };
   let chats = { 'grupo:Geral': { nome: 'Geral', modo: 'grupo', msgs: [], naoLidas: 0 } };
+
+  // Acorda o servidor Render assim que a página abre
+  fetch(HTTP_URL, { mode: 'no-cors' })
+    .then(() => {
+      const el = document.getElementById('aviso-servidor');
+      if (el) el.textContent = 'Servidor pronto ✅';
+    })
+    .catch(() => {});
 
   function salvarHistoricoLocal() {
     if (meuUsuario) localStorage.setItem('nu_chat_dados_' + meuUsuario, JSON.stringify(chats));
@@ -148,7 +147,7 @@
       if (saiuManualmente) return;
       statusEl.textContent = '● Reconectando...';
       statusEl.style.color = '#fca5a5';
-      setTimeout(conectarWS, 3000);
+      setTimeout(conectarWS, 2000);
     };
   }
 
@@ -271,14 +270,9 @@
       tipo: 'mensagem',
       modo: chatAtual.modo,
       para: chatAtual.nome,
-      texto: texto,
-      botaoTexto: document.getElementById('btn-texto').value.trim(),
-      botaoTipo: document.getElementById('btn-tipo').value,
-      botaoValor: document.getElementById('btn-valor').value.trim()
+      texto: texto
     }));
     input.value = '';
-    document.getElementById('btn-texto').value = '';
-    document.getElementById('btn-valor').value = '';
   }
 </script>
 </body>
