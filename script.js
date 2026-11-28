@@ -6,7 +6,7 @@ let chats = { 'grupo:Geral': { nome: 'Geral', modo: 'grupo', msgs: [], naoLidas:
 let meuBot = null;
 
 fetch(HTTP_URL, { mode: 'no-cors' })
-  .then(() => { const el = document.getElementById('aviso-servidor'); if (el) el.textContent = 'Servidor pronto ✅'; })
+  .then(() => { const el = document.getElementById('aviso-servidor'); if (el) el.textContent = 'Servidor pronto! ✅'; })
   .catch(() => {});
 
 function salvarTudoLocal() {
