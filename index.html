@@ -8,28 +8,28 @@
 </head>
 <body>
   <div id="tela-login">
-    <h2>💬 N.U. Chat</h2>
-    <input type="text" id="input-usuario" placeholder="Seu nome ou número..." onkeypress="if(event.key==='Enter') entrar()">
-    <button onclick="entrar()">Entrar no N.U. Chat</button>
-    <p id="aviso-servidor">Acordando servidor...</p>
+    <h2>N.U. Chat</h2>
+    <input type="text" id="input-usuario" placeholder="Your name / phone number" onkeypress="if(event.key==='Enter') entrar()">
+    <button onclick="entrar()">Login</button>
+    <p id="aviso-servidor">Wait...</p>
   </div>
 
   <div id="app">
     <div class="sidebar">
       <div class="sidebar-header">
         <span>💬 N.U. Chat</span>
-        <span id="status-conexao">● Conectando...</span>
+        <span id="status-conexao">Conectando</span>
       </div>
       <div class="user-bar">
-        <span id="meu-perfil">Usuário</span>
+        <span id="meu-perfil">User</span>
         <div class="acoes-user">
-          <button class="btn-config" onclick="abrirConfig()">⚙️ Config</button>
+          <button class="btn-config" onclick="abrirConfig()">⚙️ Conf.</button>
           <button class="btn-sair" onclick="desconectar()">Sair</button>
         </div>
       </div>
       <div class="novo-chat">
-        <select id="tipo-novo"><option value="grupo">Grupo</option><option value="privado">Privado</option></select>
-        <input type="text" id="nome-novo" placeholder="Nome do grupo/pessoa">
+        <select id="tipo-novo"><option value="grupo">Grupo</option><option value="privado">Contato</option></select>
+        <input type="text" id="nome-novo" placeholder="Nome / Contato">
         <button onclick="abrirOuCriarChat()">Abrir</button>
       </div>
       <div class="lista-chats" id="lista-chats"></div>
@@ -38,14 +38,14 @@
     <div class="chat-area">
       <div class="chat-header">
         <div>
-          <span id="titulo-chat">👥 Geral</span>
-          <span id="subtitulo-chat">grupo</span>
+          <span id="titulo-chat">👥 Todos</span>
+          <span id="subtitulo-chat">Grupo</span>
         </div>
-        <button class="btn-apagar-chat" id="btn-apagar-chat" onclick="apagarChatAtual()">🗑️ Apagar</button>
+        <button class="btn-apagar-chat" id="btn-apagar-chat" onclick="apagarChatAtual()">🗑️ Remover</button>
       </div>
       <div class="mensagens" id="mensagens"></div>
       <div class="input-area">
-        <input type="text" id="texto-msg" placeholder="Digite uma mensagem..." onkeypress="if(event.key==='Enter') enviar()">
+        <input type="text" id="texto-msg" placeholder="Mensagem..." onkeypress="if(event.key==='Enter') enviar()">
         <button onclick="enviar()">Enviar</button>
       </div>
     </div>
@@ -59,43 +59,43 @@
       </div>
 
       <div class="secao-cfg" id="area-sem-bot">
-        <h4>🤖 Criar Bot com Token</h4>
-        <p class="desc-cfg">Crie um Bot para enviar botões clicáveis e respostas automáticas.</p>
-        <input type="text" id="novo-bot-nome" placeholder="Nome do seu Bot (ex: Bot Suporte)">
-        <button class="btn-azul" onclick="criarMeuBot()">🔑 Criar Bot e Pegar Token</button>
+        <h4>Bot</h4>
+        <p class="desc-cfg">Crie um bot para responder a palavras-chave</p>
+        <input type="text" id="novo-bot-nome" placeholder="Nome">
+        <button class="btn-azul" onclick="criarMeuBot()">🔑 Criar token</button>
       </div>
 
       <div class="secao-cfg" id="area-com-bot">
-        <h4>🤖 Bot Ativo: <span id="lbl-bot-nome"></span></h4>
+        <h4>Bot cria: <span id="lbl-bot-nome"></span></h4>
         <div class="token-box" id="lbl-bot-token"></div>
-        <h4>📤 Mandar Mensagem pelo Bot</h4>
-        <input type="text" id="bot-msg-texto" placeholder="Texto da mensagem do bot...">
-        <input type="text" id="bot-btn-texto" placeholder="Texto do botão (ex: Abrir Menu)">
+        <h4>Privilegios (mandar mensagem como bot) - </h4>
+        <input type="text" id="bot-msg-texto" placeholder="Mensagem...">
+        <input type="text" id="bot-btn-texto" placeholder="Texto do botão">
         <select id="bot-btn-tipo">
-          <option value="mandar mensagem">Botão de Mandar Mensagem</option>
-          <option value="abrir link">Botão de Abrir Link (URL)</option>
+          <option value="mandar mensagem">Mensagem</option>
+          <option value="abrir link">Link</option>
         </select>
-        <input type="text" id="bot-btn-valor" placeholder="Mensagem de resposta ou https://...">
-        <button class="btn-azul" onclick="enviarPeloBotManual()">Enviar no Chat Atual como Bot</button>
+        <input type="text" id="bot-btn-valor" placeholder="valor do botão">
+        <button class="btn-azul" onclick="enviarPeloBotManual()">Enviar</button>
 
-        <h4 class="mt-14">⚡ Resposta Automática do Bot</h4>
-        <input type="text" id="auto-gatilho" placeholder="Quando escreverem (ex: /menu)">
-        <input type="text" id="auto-resposta" placeholder="O bot responde com...">
-        <input type="text" id="auto-btn-texto" placeholder="Texto do botão (opcional)">
+        <h4 class="mt-14">Bot</h4>
+        <input type="text" id="auto-gatilho" placeholder="Palavra-chave">
+        <input type="text" id="auto-resposta" placeholder="Resposta">
+        <input type="text" id="auto-btn-texto" placeholder="Texto do botão">
         <select id="auto-btn-tipo">
-          <option value="mandar mensagem">Mandar Mensagem</option>
-          <option value="abrir link">Abrir Link</option>
+          <option value="mandar mensagem">Mensagem</option>
+          <option value="abrir link">Link</option>
         </select>
-        <input type="text" id="auto-btn-valor" placeholder="Valor do botão (opcional)">
-        <button class="btn-azul" onclick="adicionarRegraBot()">+ Adicionar Função</button>
+        <input type="text" id="auto-btn-valor" placeholder="Valor do botão">
+        <button class="btn-azul" onclick="adicionarRegraBot()">Novo evento</button>
         <div id="lista-regras-bot"></div>
 
-        <button class="btn-vermelho" onclick="apagarMeuBot()">🗑️ Apagar Bot e Token</button>
+        <button class="btn-vermelho" onclick="apagarMeuBot()">🗑️ Apagar bot</button>
       </div>
 
       <div class="secao-cfg">
-        <h4>🧹 Dados da Conta</h4>
-        <button class="btn-vermelho" onclick="limparHistoricoConta()">Apagar Histórico deste Aparelho</button>
+        <h4>🧹 Armazenamento</h4>
+        <button class="btn-vermelho" onclick="limparHistoricoConta()">Apagar dados da conta</button>
       </div>
     </div>
   </div>
