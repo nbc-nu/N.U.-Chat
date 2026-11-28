@@ -108,31 +108,30 @@
       </div>
       <div class="lista-chats" id="lista-chats"></div>
     </div>
-    <div class="chat-area">
-      <div class="chat-header">
-        <span id="titulo-chat">👥 Geral</span>
-        <span id="subtitulo-chat" style="font-size:12px; color:#64748b;">grupo</span>
-      </div>
-      <div class="mensagens" id="mensagens"></div>
-      <div class="input-area">
-        <div class="linha-principal">
-          <input type="text" id="texto-msg" placeholder="Digite uma mensagem..." onkeypress="if(event.key==='Enter') enviar()" />
-          <button onclick="enviar()">Enviar</button>
-        </div>
-        <div class="linha-botao">
-          <span>+ Botão:</span>
-          <input type="text" id="btn-texto" placeholder="Texto do botão" style="width:115px;" />
-          <select id="btn-tipo"><option value="mandar mensagem">Mandar mensagem</option><option value="abrir link">Abrir link</option></select>
-          <input type="text" id="btn-valor" placeholder="Mensagem ou URL" style="flex:1;" />
-        </div>
-      </div>
-    </div>
-  </div>
-<script>
+    <script>
   const WS_URL = 'wss://://onrender.com';
   let ws = null, meuUsuario = '', saiuManualmente = false;
   let chatAtual = { nome: 'Geral', modo: 'grupo' };
   let chats = { 'grupo:Geral': { nome: 'Geral', modo: 'grupo', msgs: [], naoLidas: 0 } };
+
+  // Salva o histórico deste usuário no navegador
+  function salvarHistoricoLocal() {
+    if (!meuUsuario) return;
+    localStorage.setItem('nu_chat_dados_' + meuUsuario, JSON.stringify(chats));
+  }
+
+  // Carrega o histórico salvo ao entrar
+  function carregarHistoricoLocal(usuario) {
+    const salvo = localStorage.getItem('nu_chat_dados_' + usuario);
+    if (salvo) {
+      try {
+        chats = JSON.parse(salvo);
+      } catch (e) {}
+    }
+    if (!chats['grupo:Geral']) {
+      chats['grupo:Geral'] = { nome: 'Geral', modo: 'grupo', msgs: [], naoLidas: 0 };
+    }
+  }
 
   function conectarWS() {
     if (saiuManualmente) return;
@@ -153,7 +152,8 @@
     ws.onmessage = (e) => {
       const d = JSON.parse(e.data);
       if (d.tipo === 'reset_geral') {
-        alert('O administrador limpou o servidor!');
+        localStorage.removeItem('nu_chat_dados_' + meuUsuario);
+        alert('O administrador apagou todo o histórico do servidor!');
         desconectar();
         return;
       }
@@ -164,6 +164,7 @@
         chats[chave].msgs.push(d);
         if (chatAtual.modo + ':' + chatAtual.nome === chave) renderizarMensagens();
         else chats[chave].naoLidas++;
+        salvarHistoricoLocal();
         renderizarLista();
       }
     };
@@ -181,6 +182,11 @@
     if (!nome) return alert('Digite um nome ou número!');
     meuUsuario = nome;
     saiuManualmente = false;
+    chatAtual = { nome: 'Geral', modo: 'grupo' };
+    chats = { 'grupo:Geral': { nome: 'Geral', modo: 'grupo', msgs: [], naoLidas: 0 } };
+    
+    carregarHistoricoLocal(meuUsuario);
+
     document.getElementById('tela-login').style.display = 'none';
     document.getElementById('app').style.display = 'flex';
     document.getElementById('meu-perfil').textContent = '👤 ' + meuUsuario;
@@ -190,6 +196,7 @@
   }
 
   function desconectar() {
+    salvarHistoricoLocal();
     saiuManualmente = true;
     if (ws) {
       try { ws.close(); } catch (e) {}
@@ -211,6 +218,7 @@
     if (!chats[chave]) {
       chats[chave] = { nome, modo, msgs: [], naoLidas: 0 };
       if (modo === 'grupo' && ws && ws.readyState === 1) ws.send(JSON.stringify({ tipo: 'entrar_grupo', grupo: nome }));
+      salvarHistoricoLocal();
     }
     document.getElementById('nome-novo').value = '';
     selecionarChat(nome, modo);
@@ -219,7 +227,10 @@
   function selecionarChat(nome, modo) {
     chatAtual = { nome, modo };
     const chave = modo + ':' + nome;
-    if (chats[chave]) chats[chave].naoLidas = 0;
+    if (chats[chave]) {
+      chats[chave].naoLidas = 0;
+      salvarHistoricoLocal();
+    }
     document.getElementById('titulo-chat').textContent = (modo === 'grupo' ? '👥 ' : '👤 ') + nome;
     document.getElementById('subtitulo-chat').textContent = modo;
     renderizarLista();
