@@ -12,27 +12,27 @@ fetch(HTTP_URL, { mode: 'no-cors' })
 function salvarTudoLocal() {
   if (!meuUsuario) return;
   localStorage.setItem('nu_chat_dados_' + meuUsuario, JSON.stringify(chats));
-  if (meuBot) localStorage.setItem('nu_chat_bot_' + meuUsuario, JSON.stringify(meuBot));
-  else localStorage.removeItem('nu_chat_bot_' + meuUsuario);
+  if (meuBot) localStorage.setItem('nu_service_bot_' + meuUsuario, JSON.stringify(meuBot));
+  else localStorage.removeItem('nu_service_bot_' + meuUsuario);
 }
 
 function carregarTudoLocal(usuario) {
   const salvo = localStorage.getItem('nu_chat_dados_' + usuario);
   if (salvo) { try { chats = JSON.parse(salvo); } catch (e) {} }
   if (!chats['grupo:Geral']) chats['grupo:Geral'] = { nome: 'Geral', modo: 'grupo', msgs: [], naoLidas: 0 };
-  const botSalvo = localStorage.getItem('nu_chat_bot_' + usuario);
+  const botSalvo = localStorage.getItem('nu_service_bot_' + usuario);
   meuBot = botSalvo ? JSON.parse(botSalvo) : null;
 }
 
 function conectarWS() {
   if (saiuManualmente) return;
   const statusEl = document.getElementById('status-conexao');
-  statusEl.textContent = '● Conectando...';
+  statusEl.textContent = 'Conectando...';
   statusEl.style.color = '#fde047';
   ws = new WebSocket(WS_URL);
 
   ws.onopen = () => {
-    statusEl.textContent = '● Online';
+    statusEl.textContent = 'Conectado';
     statusEl.style.color = '#86efac';
     ws.send(JSON.stringify({ tipo: 'entrar', usuario: meuUsuario }));
     Object.values(chats).forEach((c) => {
@@ -55,7 +55,7 @@ function conectarWS() {
     if (d.tipo === 'reset_geral') {
       localStorage.removeItem('nu_chat_dados_' + meuUsuario);
       localStorage.removeItem('nu_chat_bot_' + meuUsuario);
-      alert('O administrador apagou todo o servidor!');
+      alert('Os dados desse servidor foram apagados!');
       desconectar();
       return;
     }
@@ -90,14 +90,14 @@ function conectarWS() {
 
   ws.onclose = () => {
     if (saiuManualmente) return;
-    statusEl.textContent = '● Reconectando...';
+    statusEl.textContent = 'Reconectando...';
     statusEl.style.color = '#fca5a5';
     setTimeout(conectarWS, 2000);
   };
 }
 function entrar() {
   const nome = document.getElementById('input-usuario').value.trim();
-  if (!nome) return alert('Digite um nome ou número!');
+  if (!nome) return alert('Digite o seu Nome ou Numero');
   meuUsuario = nome;
   saiuManualmente = false;
   chatAtual = { nome: 'Geral', modo: 'grupo' };
@@ -153,7 +153,7 @@ function atualizarInterfaceConfig() {
 function criarMeuBot() {
   const nome = document.getElementById('novo-bot-nome').value.trim();
   if (!nome) return alert('Digite um nome para o Bot!');
-  if (!ws || ws.readyState !== 1) return alert('Aguarde ficar Online!');
+  if (!ws || ws.readyState !== 1) return alert('Conecte-se primeiro!');
   ws.send(JSON.stringify({ tipo: 'criar_token_app', nomeBot: nome }));
   document.getElementById('novo-bot-nome').value = '';
 }
@@ -190,7 +190,7 @@ function adicionarRegraBot() {
   if (!meuBot) return;
   const gatilho = document.getElementById('auto-gatilho').value.trim();
   const resposta = document.getElementById('auto-resposta').value.trim();
-  if (!gatilho || !resposta) return alert('Preencha o comando e a resposta!');
+  if (!gatilho || !resposta) return alert('Digite algo');
   if (!meuBot.regras) meuBot.regras = [];
   meuBot.regras.push({
     gatilho: gatilho,
