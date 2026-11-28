@@ -1,5 +1,5 @@
-const HTTP_URL = 'https://chat-websocket-ntlm.onrender.com/';
-const WS_URL = 'wss://chat-websocket-ntlm.onrender.com/';
+const HTTP_URL = 'https://chat-websocket-ntlm.onrender.com';
+const WS_URL = 'wss://chat-websocket-ntlm.onrender.com';
 let ws = null, meuUsuario = '', saiuManualmente = false;
 let chatAtual = { nome: 'Geral', modo: 'grupo' };
 let chats = { 'grupo:Geral': { nome: 'Geral', modo: 'grupo', msgs: [], naoLidas: 0 } };
