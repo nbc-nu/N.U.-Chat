@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meu WhatsApp Web</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background-color: #d1d7db; display: flex; justify-content: center; align-items: center; height: 100vh; }
+  #tela-login { background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; width: 90%; max-width: 360px; }
+  #tela-login h2 { color: #008069; margin-bottom: 15px; }
+  #tela-login input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
+  #tela-login button { width: 100%; padding: 12px; background: #00a884; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  #app { display: none; width: 100%; max-width: 1000px; height: 95vh; background: #fff; box-shadow: 0 4px 20px rgba(0,0,0,0.15); border-radius: 8px; overflow: hidden; }
+  .sidebar { width: 32%; min-width: 240px; border-right: 1px solid #e9edef; display: flex; flex-direction: column; background: #fff; }
+  .sidebar-header { background: #f0f2f5; padding: 15px; font-weight: bold; color: #111b21; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e9edef; }
+  .novo-chat { padding: 10px; background: #f0f2f5; display: flex; gap: 5px; flex-wrap: wrap; }
+  .novo-chat input { flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; min-width: 100px; }
+  .novo-chat select, .novo-chat button { padding: 8px; border: none; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: bold; }
+  .novo-chat button { background: #00a884; color: white; }
+  .lista-chats { flex: 1; overflow-y: auto; }
+  .chat-item { padding: 14px 15px; border-bottom: 1px solid #f0f2f5; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .chat-item:hover, .chat-item.ativo { background: #f5f6f6; }
+  .chat-item span.badge { background: #25d366; color: white; font-size: 11px; padding: 2px 7px; border-radius: 10px; font-weight: bold; }
+  .chat-area { flex: 1; display: flex; flex-direction: column; background: #efeae2; }
+  .chat-header { background: #f0f2f5; padding: 15px; font-weight: bold; color: #111b21; border-bottom: 1px solid #e9edef; display: flex; justify-content: space-between; }
+  .mensagens { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 75%; padding: 8px 12px; border-radius: 8px; font-size: 14px; line-height: 1.4; box-shadow: 0 1px 1px rgba(0,0,0,0.1); word-wrap: break-word; }
+  .msg.eu { align-self: flex-end; background: #d9fdd3; }
+  .msg.outro { align-self: flex-start; background: #ffffff; }
+  .msg .autor { font-size: 12px; font-weight: bold; color: #008069; margin-bottom: 3px; }
+  .msg .hora { font-size: 10px; color: #667781; text-align: right; margin-top: 4px; }
+  .msg .btn-acao { display: block; width: 100%; margin-top: 8px; padding: 7px; background: #fff; color: #00a884; border: 1px solid #00a884; border-radius: 6px; font-weight: bold; cursor: pointer; text-align: center; text-decoration: none; font-size: 13px; }
+  .input-area { background: #f0f2f5; padding: 10px 15px; display: flex; flex-direction: column; gap: 6px; }
+  .linha-principal { display: flex; gap: 8px; }
+  .linha-principal input { flex: 1; padding: 10px 14px; border: none; border-radius: 8px; font-size: 15px; outline: none; }
+  .linha-principal button { padding: 10px 18px; background: #00a884; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+  .linha-botao { display: flex; gap: 6px; font-size: 12px; align-items: center; flex-wrap: wrap; }
+  .linha-botao input, .linha-botao select { padding: 6px; border: 1px solid #ddd; border-radius: 6px; font-size: 12px; }
+  @media (max-width: 600px) {
+    #app { height: 100vh; border-radius: 0; flex-direction: column; }
+    .sidebar { width: 100%; height: 35%; border-right: none; border-bottom: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+  <div id="tela-login">
+    <h2>💬 Meu WhatsApp</h2>
+    <input type="text" id="input-usuario" placeholder="Seu nome ou número..." onkeypress="if(event.key==='Enter') entrar()" />
+    <button onclick="entrar()">Entrar no Chat</button>
+  </div>
+  <div id="app">
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <span id="meu-perfil">Usuário</span>
+        <span id="status-conexao" style="font-size:12px; color:#e67e22;">● Conectando...</span>
+      </div>
+      <div class="novo-chat">
+        <select id="tipo-novo"><option value="grupo">Grupo</option><option value="privado">Privado</option></select>
+        <input type="text" id="nome-novo" placeholder="Nome do grupo/pessoa" />
+        <button onclick="abrirOuCriarChat()">Abrir</button>
+      </div>
+      <div class="lista-chats" id="lista-chats"></div>
+    </div>
+    <div class="chat-area">
+      <div class="chat-header">
+        <span id="titulo-chat">👥 Geral</span>
+        <span id="subtitulo-chat" style="font-size:12px; color:#667781;">grupo</span>
+      </div>
+      <div class="mensagens" id="mensagens"></div>
+      <div class="input-area">
+        <div class="linha-principal">
+          <input type="text" id="texto-msg" placeholder="Digite uma mensagem..." onkeypress="if(event.key==='Enter') enviar()" />
+          <button onclick="enviar()">Enviar</button>
+        </div>
+        <div class="linha-botao">
+          <span>+ Botão:</span>
+          <input type="text" id="btn-texto" placeholder="Texto do botão" style="width:110px;" />
+          <select id="btn-tipo"><option value="mandar mensagem">Mandar mensagem</option><option value="abrir link">Abrir link</option></select>
+          <input type="text" id="btn-valor" placeholder="Mensagem ou URL" style="flex:1;" />
+        </div>
+      </div>
+    </div>
+  </div>
+<script>
+  const WS_URL = 'wss://://onrender.com';
+  let ws, meuUsuario = '', chatAtual = { nome: 'Geral', modo: 'grupo' };
+  const chats = { 'grupo:Geral': { nome: 'Geral', modo: 'grupo', msgs: [], naoLidas: 0 } };
+
+  function conectarWS() {
+    const statusEl = document.getElementById('status-conexao');
+    statusEl.textContent = '● Conectando...';
+    statusEl.style.color = '#e67e22';
+    ws = new WebSocket(WS_URL);
+
+    ws.onopen = () => {
+      statusEl.textContent = '● Online';
+      statusEl.style.color = '#00a884';
+      ws.send(JSON.stringify({ tipo: 'entrar', usuario: meuUsuario }));
+      Object.values(chats).forEach((c) => {
+        if (c.modo === 'grupo') ws.send(JSON.stringify({ tipo: 'entrar_grupo', grupo: c.nome }));
+      });
+    };
+
+    ws.onmessage = (e) => {
+      const d = JSON.parse(e.data);
+      if (d.tipo === 'nova_mensagem') {
+        const nomeChat = d.modo === 'grupo' ? d.chat : (d.de === meuUsuario ? d.chat : d.de);
+        const chave = d.modo + ':' + nomeChat;
+        if (!chats[chave]) chats[chave] = { nome: nomeChat, modo: d.modo, msgs: [], naoLidas: 0 };
+        chats[chave].msgs.push(d);
+        if (chatAtual.modo + ':' + chatAtual.nome === chave) renderizarMensagens();
+        else chats[chave].naoLidas++;
+        renderizarLista();
+      }
+    };
+
+    ws.onclose = () => {
+      statusEl.textContent = '● Reconectando...';
+      statusEl.style.color = '#e74c3c';
+      setTimeout(conectarWS, 3000);
+    };
+  }
+
+  function entrar() {
+    const nome = document.getElementById('input-usuario').value.trim();
+    if (!nome) return alert('Digite um nome ou número!');
+    meuUsuario = nome;
+    document.getElementById('tela-login').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    document.getElementById('meu-perfil').textContent = '👤 ' + meuUsuario;
+    renderizarLista();
+    renderizarMensagens();
+    conectarWS();
+  }
+
+  function abrirOuCriarChat() {
+    const modo = document.getElementById('tipo-novo').value;
+    const nome = document.getElementById('nome-novo').value.trim();
+    if (!nome) return;
+    const chave = modo + ':' + nome;
+    if (!chats[chave]) {
+      chats[chave] = { nome, modo, msgs: [], naoLidas: 0 };
+      if (modo === 'grupo' && ws && ws.readyState === 1) ws.send(JSON.stringify({ tipo: 'entrar_grupo', grupo: nome }));
+    }
+    document.getElementById('nome-novo').value = '';
+    selecionarChat(nome, modo);
+  }
+
+  function selecionarChat(nome, modo) {
+    chatAtual = { nome, modo };
+    const chave = modo + ':' + nome;
+    if (chats[chave]) chats[chave].naoLidas = 0;
+    document.getElementById('titulo-chat').textContent = (modo === 'grupo' ? '👥 ' : '👤 ') + nome;
+    document.getElementById('subtitulo-chat').textContent = modo;
+    renderizarLista();
+    renderizarMensagens();
+  }
+
+  function renderizarLista() {
+    const listaEl = document.getElementById('lista-chats');
+    listaEl.innerHTML = '';
+    Object.values(chats).forEach((c) => {
+      const div = document.createElement('div');
+      div.className = 'chat-item' + (c.nome === chatAtual.nome && c.modo === chatAtual.modo ? ' ativo' : '');
+      div.onclick = () => selecionarChat(c.nome, c.modo);
+      div.innerHTML = '<span>' + (c.modo === 'grupo' ? '👥 ' : '👤 ') + c.nome + '</span>' +
+        (c.naoLidas > 0 ? '<span class="badge">' + c.naoLidas + '</span>' : '');
+      listaEl.appendChild(div);
+    });
+  }
+
+  function renderizarMensagens() {
+    const box = document.getElementById('mensagens');
+    box.innerHTML = '';
+    const chave = chatAtual.modo + ':' + chatAtual.nome;
+    const lista = chats[chave] ? chats[chave].msgs : [];
+    lista.forEach((m) => {
+      const souEu = m.de === meuUsuario;
+      const div = document.createElement('div');
+      div.className = 'msg ' + (souEu ? 'eu' : 'outro');
+      if (!souEu) {
+        const autor = document.createElement('div');
+        autor.className = 'autor';
+        autor.textContent = m.de;
+        div.appendChild(autor);
+      }
+      const corpo = document.createElement('div');
+      corpo.textContent = m.texto;
+      div.appendChild(corpo);
+      if (m.botaoTexto) {
+        if (m.botaoTipo === 'abrir link') {
+          const link = document.createElement('a');
+          link.className = 'btn-acao';
+          link.href = m.botaoValor;
+          link.target = '_blank';
+          link.textContent = '🔗 ' + m.botaoTexto;
+          div.appendChild(link);
+        } else {
+          const btn = document.createElement('button');
+          btn.className = 'btn-acao';
+          btn.textContent = '💬 ' + m.botaoTexto;
+          btn.onclick = () => enviarDireto(m.botaoValor);
+          div.appendChild(btn);
+        }
+      }
+      const hora = document.createElement('div');
+      hora.className = 'hora';
+      hora.textContent = m.hora;
+      div.appendChild(hora);
+      box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function enviarDireto(texto) {
+    if (!ws || ws.readyState !== 1) return;
+    ws.send(JSON.stringify({ tipo: 'mensagem', modo: chatAtual.modo, para: chatAtual.nome, texto: texto }));
+  }
+
+  function enviar() {
+    const input = document.getElementById('texto-msg');
+    const texto = input.value.trim();
+    if (!texto || !ws || ws.readyState !== 1) return;
+    ws.send(JSON.stringify({
+      tipo: 'mensagem',
+      modo: chatAtual.modo,
+      para: chatAtual.nome,
+      texto: texto,
+      botaoTexto: document.getElementById('btn-texto').value.trim(),
+      botaoTipo: document.getElementById('btn-tipo').value,
+      botaoValor: document.getElementById('btn-valor').value.trim()
+    }));
+    input.value = '';
+    document.getElementById('btn-texto').value = '';
+    document.getElementById('btn-valor').value = '';
+  }
+</script>
+</body>
+</html>
