@@ -23,6 +23,34 @@ function carregarTudoLocal(usuario) {
   const botSalvo = localStorage.getItem('nu_service_bot_' + usuario);
   meuBot = botSalvo ? JSON.parse(botSalvo) : null;
 }
+function processarMensagemRecebida(d, ehHistorico) {
+  const nomeChat = d.modo === 'grupo' ? d.chat : (d.de === meuUsuario ? d.chat : d.de);
+  const chave = d.modo + ':' + nomeChat;
+  if (!chats[chave]) chats[chave] = { nome: nomeChat, modo: d.modo, msgs: [], naoLidas: 0 };
+
+  if (d.id && chats[chave].msgs.some((m) => m.id === d.id)) return;
+
+  chats[chave].msgs.push(d);
+  if (chatAtual.modo + ':' + chatAtual.nome === chave) renderizarMensagens();
+  else chats[chave].naoLidas++;
+
+  if (!ehHistorico && meuBot && !d.isBot && ws && ws.readyState === 1) {
+    const txtRecebido = d.texto.trim().toLowerCase();
+    const regra = (meuBot.regras || []).find((r) => r.gatilho.toLowerCase() === txtRecebido);
+    if (regra) {
+      ws.send(JSON.stringify({
+        tipo: 'mensagem',
+        token: meuBot.token,
+        modo: d.modo,
+        para: d.modo === 'grupo' ? d.chat : d.de,
+        texto: regra.resposta,
+        botaoTexto: regra.btnTexto,
+        botaoTipo: regra.btnTipo,
+        botaoValor: regra.btnValor
+      }));
+    }
+  }
+}
 
 function conectarWS() {
   if (saiuManualmente) return;
