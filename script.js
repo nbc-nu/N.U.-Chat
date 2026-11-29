@@ -31,25 +31,76 @@ function processarMensagemRecebida(d, ehHistorico) {
   if (d.id && chats[chave].msgs.some((m) => m.id === d.id)) return;
 
   chats[chave].msgs.push(d);
-  if (chatAtual.modo + ':' + chatAtual.nome === chave) renderizarMensagens();
-  else chats[chave].naoLidas++;
+function renderizarMensagens() {
+  const box = document.getElementById('mensagens');
+  box.innerHTML = '';
+  const chave = chatAtual.modo + ':' + chatAtual.nome;
+  const lista = chats[chave] ? chats[chave].msgs : [];
 
-  if (!ehHistorico && meuBot && !d.isBot && ws && ws.readyState === 1) {
-    const txtRecebido = d.texto.trim().toLowerCase();
-    const regra = (meuBot.regras || []).find((r) => r.gatilho.toLowerCase() === txtRecebido);
-    if (regra) {
-      ws.send(JSON.stringify({
-        tipo: 'mensagem',
-        token: meuBot.token,
-        modo: d.modo,
-        para: d.modo === 'grupo' ? d.chat : d.de,
-        texto: regra.resposta,
-        botaoTexto: regra.btnTexto,
-        botaoTipo: regra.btnTipo,
-        botaoValor: regra.btnValor
-      }));
+  lista.forEach((m, index) => {
+    const souEu = m.de === meuUsuario && !m.isBot;
+    const div = document.createElement('div');
+    div.className = 'msg ' + (souEu ? 'eu' : 'outro');
+
+    if (!souEu) {
+      const autor = document.createElement('div');
+      autor.className = 'autor';
+      autor.innerHTML = m.de + (m.isBot ? ' <span class="selo-bot">BOT ✔</span>' : '');
+      div.appendChild(autor);
     }
-  }
+
+    const corpo = document.createElement('div');
+    corpo.textContent = m.texto;
+    div.appendChild(corpo);
+
+    if (m.botaoTexto) {
+      if (m.botaoTipo === 'abrir link') {
+        const link = document.createElement('a');
+        link.className = 'btn-acao';
+        link.href = m.botaoValor;
+        link.target = '_blank';
+        link.textContent = '↗ ' + m.botaoTexto;
+        div.appendChild(link);
+      } else {
+        const btn = document.createElement('button');
+        btn.className = 'btn-acao';
+        btn.textContent = '↩ ' + m.botaoTexto;
+        btn.onclick = () => enviarDireto(m.botaoValor);
+        div.appendChild(btn);
+      }
+    }
+
+    // Rodapé com horário + botão de apagar direto
+    const rodape = document.createElement('div');
+    rodape.className = 'hora';
+    rodape.style.display = 'flex';
+    rodape.style.justifyContent = 'space-between';
+    rodape.style.alignItems = 'center';
+    rodape.style.gap = '8px';
+
+    const btnDel = document.createElement('span');
+    btnDel.textContent = '🗑️';
+    btnDel.title = 'Apagar';
+    btnDel.style.cursor = 'pointer';
+    btnDel.style.opacity = '0.5';
+    btnDel.onclick = (ev) => {
+      ev.stopPropagation();
+      chats[chave].msgs.splice(index, 1);
+      salvarTudoLocal();
+      renderizarMensagens();
+    };
+
+    const spanHora = document.createElement('span');
+    spanHora.textContent = m.hora;
+
+    rodape.appendChild(btnDel);
+    rodape.appendChild(spanHora);
+    div.appendChild(rodape);
+
+    box.appendChild(div);
+  });
+
+  box.scrollTop = box.scrollHeight;
 }
 
 function conectarWS() {
