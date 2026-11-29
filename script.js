@@ -305,6 +305,26 @@ function renderizarMensagens() {
     const souEu = m.de === meuUsuario && !m.isBot;
     const div = document.createElement('div');
     div.className = 'msg ' + (souEu ? 'eu' : 'outro');
+    let timer = null;
+    div.onpointerdown = () => {
+      timer = setTimeout(() => {
+        if (confirm('Apagar esta mensagem?')) {
+          chats[chave].msgs = chats[chave].msgs.filter((item) => item !== m);
+          salvarTudoLocal();
+          renderizarMensagens();
+        }
+      }, 500);
+    };
+    div.onpointerup = div.onpointerleave = () => clearTimeout(timer);
+    div.oncontextmenu = (ev) => {
+      ev.preventDefault();
+      if (confirm('Apagar esta mensagem?')) {
+        chats[chave].msgs = chats[chave].msgs.filter((item) => item !== m);
+        salvarTudoLocal();
+        renderizarMensagens();
+      }
+    };
+
     if (!souEu) {
       const autor = document.createElement('div');
       autor.className = 'autor';
