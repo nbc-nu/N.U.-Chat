@@ -1,3 +1,29 @@
+const HTTP_URL = 'https://chat-websocket-ntlm.onrender.com';
+const WS_URL = 'wss://chat-websocket-ntlm.onrender.com';
+let ws = null, meuUsuario = '', saiuManualmente = false;
+let chatAtual = { nome: 'Geral', modo: 'grupo' };
+let chats = { 'grupo:Geral': { nome: 'Geral', modo: 'grupo', msgs: [], naoLidas: 0 } };
+let meuBot = null;
+
+fetch(HTTP_URL, { mode: 'no-cors' })
+  .then(() => { const el = document.getElementById('aviso-servidor'); if (el) el.textContent = 'Servidor pronto! ✅'; })
+  .catch(() => {});
+
+function salvarTudoLocal() {
+  if (!meuUsuario) return;
+  localStorage.setItem('nu_chat_dados_' + meuUsuario, JSON.stringify(chats));
+  if (meuBot) localStorage.setItem('nu_service_bot_' + meuUsuario, JSON.stringify(meuBot));
+  else localStorage.removeItem('nu_service_bot_' + meuUsuario);
+}
+
+function carregarTudoLocal(usuario) {
+  const salvo = localStorage.getItem('nu_chat_dados_' + usuario);
+  if (salvo) { try { chats = JSON.parse(salvo); } catch (e) {} }
+  if (!chats['grupo:Geral']) chats['grupo:Geral'] = { nome: 'Geral', modo: 'grupo', msgs: [], naoLidas: 0 };
+  const botSalvo = localStorage.getItem('nu_service_bot_' + usuario);
+  meuBot = botSalvo ? JSON.parse(botSalvo) : null;
+}
+
 function processarMensagemRecebida(d, ehHistorico) {
   const nomeChat = d.modo === 'grupo' ? d.chat : (d.de === meuUsuario ? d.chat : d.de);
   const chave = d.modo + ':' + nomeChat;
