@@ -114,10 +114,15 @@ function renderizarMensagens() {
       rodape.appendChild(btnDel);
     }
 
+    const spanHora = document.createElement('span');
+    spanHora.textContent = m.hora;
+    rodape.appendChild(spanHora);
+    div.appendChild(rodape);
+    box.appendChild(div);
+  });
 
   box.scrollTop = box.scrollHeight;
-});
-
+}
 
 function conectarWS() {
   if (saiuManualmente) return;
