@@ -116,7 +116,7 @@ function renderizarMensagens() {
 
 
   box.scrollTop = box.scrollHeight;
-}
+});
 
 
 function conectarWS() {
