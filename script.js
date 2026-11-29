@@ -95,31 +95,25 @@ function renderizarMensagens() {
     const rodape = document.createElement('div');
     rodape.className = 'hora';
     rodape.style.display = 'flex';
-    rodape.style.justifyContent = 'space-between';
+    rodape.style.justifyContent = (souEu || (meuBot && m.de === meuBot.nome)) ? 'space-between' : 'flex-end';
     rodape.style.alignItems = 'center';
     rodape.style.gap = '8px';
 
-    const btnDel = document.createElement('span');
-    btnDel.textContent = '🗑️';
-    btnDel.title = 'Apagar';
-    btnDel.style.cursor = 'pointer';
-    btnDel.style.opacity = '0.5';
-    btnDel.onclick = (ev) => {
-      ev.stopPropagation();
-      chats[chave].msgs.splice(index, 1);
-      salvarTudoLocal();
-      renderizarMensagens();
-    };
+    if (souEu || (meuBot && m.de === meuBot.nome)) {
+      const btnDel = document.createElement('span');
+      btnDel.textContent = '🗑️';
+      btnDel.title = 'Apagar';
+      btnDel.style.cursor = 'pointer';
+      btnDel.style.opacity = '0.5';
+      btnDel.onclick = (ev) => {
+        ev.stopPropagation();
+        chats[chave].msgs.splice(index, 1);
+        salvarTudoLocal();
+        renderizarMensagens();
+      };
+      rodape.appendChild(btnDel);
+    }
 
-    const spanHora = document.createElement('span');
-    spanHora.textContent = m.hora;
-
-    rodape.appendChild(btnDel);
-    rodape.appendChild(spanHora);
-    div.appendChild(rodape);
-
-    box.appendChild(div);
-  });
 
   box.scrollTop = box.scrollHeight;
 }
@@ -367,69 +361,6 @@ function renderizarLista() {
       (c.naoLidas > 0 ? '<span class="badge">' + c.naoLidas + '</span>' : '');
     listaEl.appendChild(div);
   });
-}
-
-function renderizarMensagens() {
-  const box = document.getElementById('mensagens');
-  box.innerHTML = '';
-  const chave = chatAtual.modo + ':' + chatAtual.nome;
-  const lista = chats[chave] ? chats[chave].msgs : [];
-  lista.forEach((m) => {
-    const souEu = m.de === meuUsuario && !m.isBot;
-    const div = document.createElement('div');
-    div.className = 'msg ' + (souEu ? 'eu' : 'outro');
-    let timer = null;
-    div.onpointerdown = () => {
-      timer = setTimeout(() => {
-        if (confirm('Apagar esta mensagem?')) {
-          chats[chave].msgs = chats[chave].msgs.filter((item) => item !== m);
-          salvarTudoLocal();
-          renderizarMensagens();
-        }
-      }, 500);
-    };
-    div.onpointerup = div.onpointerleave = () => clearTimeout(timer);
-    div.oncontextmenu = (ev) => {
-      ev.preventDefault();
-      if (confirm('Apagar esta mensagem?')) {
-        chats[chave].msgs = chats[chave].msgs.filter((item) => item !== m);
-        salvarTudoLocal();
-        renderizarMensagens();
-      }
-    };
-
-    if (!souEu) {
-      const autor = document.createElement('div');
-      autor.className = 'autor';
-      autor.innerHTML = m.de + (m.isBot ? ' <span class="selo-bot">BOT ✔</span>' : '');
-      div.appendChild(autor);
-    }
-    const corpo = document.createElement('div');
-    corpo.textContent = m.texto;
-    div.appendChild(corpo);
-    if (m.botaoTexto) {
-      if (m.botaoTipo === 'abrir link') {
-        const link = document.createElement('a');
-        link.className = 'btn-acao';
-        link.href = m.botaoValor;
-        link.target = '_blank';
-        link.textContent = '↗ ' + m.botaoTexto;
-        div.appendChild(link);
-      } else {
-        const btn = document.createElement('button');
-        btn.className = 'btn-acao';
-        btn.textContent = '↩ ' + m.botaoTexto;
-        btn.onclick = () => enviarDireto(m.botaoValor);
-        div.appendChild(btn);
-      }
-    }
-    const hora = document.createElement('div');
-    hora.className = 'hora';
-    hora.textContent = m.hora;
-    div.appendChild(hora);
-    box.appendChild(div);
-  });
-  box.scrollTop = box.scrollHeight;
 }
 
 function enviarDireto(texto) {
